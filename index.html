@@ -341,7 +341,7 @@ function openCreate() {
   document.getElementById("mainView").style.display = "none";
   document.getElementById("createView").style.display = "block";
   window.scrollTo(0, 0);
-  renderCreate();
+  renderCreate(true);
 }
 
 function backToMain() {
@@ -422,16 +422,35 @@ function copyAppUrl() {
   }
 }
 
-function renderCreate() {
+function renderCreate(forceResetInputs) {
   document.getElementById("txtMiComp").textContent = create.miComp || "Elige compañero";
   document.getElementById("txtRiv1").textContent = create.riv1 || "Elige rival 1";
   document.getElementById("txtRiv2").textContent = create.riv2 || "Elige rival 2";
   document.getElementById("txtFecha").textContent = create.fecha ? fmtFecha(create.fecha) : "Elige fecha";
   document.getElementById("txtHora").textContent = create.hora || "Elige hora";
   document.getElementById("txtGanador").textContent = create.ganador === "" ? "Sin ganador todavía — Pendiente" : (create.ganador === "pareja1" ? state.soy + " + " + create.miComp + " ha ganado" : create.riv1 + " + " + create.riv2 + " han ganado");
-  document.getElementById("inpClub").value = create.club || "";
-  document.getElementById("inpResultado").value = create.resultado || "";
+  const inpClub = document.getElementById("inpClub");
+  const inpRes = document.getElementById("inpResultado");
+  if (forceResetInputs) {
+    inpClub.value = "";
+    inpRes.value = "";
+  } else if (document.activeElement !== inpClub && !inpClub.value) {
+    inpClub.value = create.club || "";
+  }
+  if (forceResetInputs) {
+    inpRes.value = "";
+  } else if (document.activeElement !== inpRes && !inpRes.value) {
+    inpRes.value = create.resultado || "";
+  }
 }
+
+document.getElementById("inpClub").addEventListener("input", function(e) {
+  create.club = e.target.value;
+});
+
+document.getElementById("inpResultado").addEventListener("input", function(e) {
+  create.resultado = e.target.value;
+});
 
 function renderMatchCard(p) {
   const p1 = p.pareja1.join(" + ");
