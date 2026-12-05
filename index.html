@@ -146,10 +146,10 @@
     <button class="select" id="btnMiComp" onclick="pickMiComp()"><b id="txtMiComp">Elige compañero</b><span>▾</span></button>
     <div style="margin-top:12px"><label>2 — Rival 1</label><button class="select" id="btnRiv1" onclick="pickRiv(1)"><b id="txtRiv1">Elige rival 1</b><span>▾</span></button></div>
     <div style="margin-top:12px"><label>3 — Rival 2</label><button class="select" id="btnRiv2" onclick="pickRiv(2)"><b id="txtRiv2">Elige rival 2</b><span>▾</span></button></div>
-    <div style="margin-top:12px"><label>4 — Club</label><input type="text" id="inpClub" placeholder="Ej: Club de Pádel Pozuelo"></div>
+    <div style="margin-top:12px"><label>4 — Club</label><input type="text" id="inpClub" placeholder="Ej: Club de Pádel Pozuelo" autocomplete="off"></div>
     <div style="margin-top:12px"><label>5 — Fecha</label><button class="select" id="btnFecha" onclick="pickFecha()"><b id="txtFecha">Elige fecha</b><span>▾</span></button></div>
     <div style="margin-top:12px"><label>6 — Hora</label><button class="select" id="btnHora" onclick="pickHora()"><b id="txtHora">Elige hora</b><span>▾</span></button></div>
-    <div style="margin-top:12px"><label>7 — Resultado (déjalo vacío si aún no se ha jugado)</label><input type="text" id="inpResultado" placeholder="Ej: 6-4 6-3 o déjalo vacío"></div>
+    <div style="margin-top:12px"><label>7 — Resultado (déjalo vacío si aún no se ha jugado)</label><input type="text" id="inpResultado" placeholder="Ej: 6-4 6-3 o déjalo vacío" autocomplete="off"></div>
     <div style="margin-top:12px"><label>8 — ¿Quién ha ganado? (solo si ya tiene resultado)</label><button class="select" id="btnGanador" onclick="pickGanador()"><b id="txtGanador">Sin ganador todavía — Pendiente</b><span>▾</span></button></div>
     <button class="btn btn-green" id="btnGuardar" style="margin-top:16px" onclick="saveMatch()">Guardar partido 🎾</button>
     <div class="small" id="errorMsg" style="margin-top:8px;color:#b91c1c"></div>
@@ -267,6 +267,10 @@ function manualSync() {
 }
 
 function openModal(title, options, onPick) {
+  const inpClub = document.getElementById("inpClub");
+  const inpRes = document.getElementById("inpResultado");
+  if (inpClub) create.club = inpClub.value;
+  if (inpRes) create.resultado = inpRes.value;
   document.getElementById("modalTitle").textContent = title;
   const list = document.getElementById("modalList");
   list.innerHTML = "";
@@ -434,22 +438,26 @@ function renderCreate(forceResetInputs) {
   if (forceResetInputs) {
     inpClub.value = "";
     inpRes.value = "";
-  } else if (document.activeElement !== inpClub && !inpClub.value) {
-    inpClub.value = create.club || "";
-  }
-  if (forceResetInputs) {
-    inpRes.value = "";
-  } else if (document.activeElement !== inpRes && !inpRes.value) {
-    inpRes.value = create.resultado || "";
+  } else {
+    if (create.club && inpClub.value !== create.club && document.activeElement !== inpClub) {
+      inpClub.value = create.club;
+    }
+    if (create.resultado && inpRes.value !== create.resultado && document.activeElement !== inpRes) {
+      inpRes.value = create.resultado;
+    }
   }
 }
 
-document.getElementById("inpClub").addEventListener("input", function(e) {
-  create.club = e.target.value;
-});
+const inpClubEl = document.getElementById("inpClub");
+const inpResEl = document.getElementById("inpResultado");
 
-document.getElementById("inpResultado").addEventListener("input", function(e) {
-  create.resultado = e.target.value;
+["input", "change"].forEach(function(evtName) {
+  inpClubEl.addEventListener(evtName, function(e) {
+    create.club = e.target.value;
+  });
+  inpResEl.addEventListener(evtName, function(e) {
+    create.resultado = e.target.value;
+  });
 });
 
 function renderMatchCard(p) {
